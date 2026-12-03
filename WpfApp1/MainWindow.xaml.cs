@@ -7,13 +7,13 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace KuryeKargoUygulamasi
 {
     public partial class MainWindow : Window
     {
+
         public MainWindow()
         {
             InitializeComponent();
@@ -213,13 +213,13 @@ namespace KuryeKargoUygulamasi
 
             var address = doc.RootElement.GetProperty("address");
 
-            string mahalle =
+            string? mahalle =
                 address.TryGetProperty("neighbourhood", out var n) ? n.GetString() :
                 address.TryGetProperty("suburb", out var s) ? s.GetString() :
                 address.TryGetProperty("quarter", out var q) ? q.GetString() :
                 "Mahalle bulunamadı";
 
-            string ilce =
+            string? ilce =
                 address.TryGetProperty("city_district", out var d) ? d.GetString() :
                 address.TryGetProperty("town", out var t) ? t.GetString() :
                 address.TryGetProperty("county", out var c) ? c.GetString() :
@@ -239,7 +239,7 @@ namespace KuryeKargoUygulamasi
             if (PackageList.SelectedItem is not StackPanel selectedPanel)
                 return;
 
-            TextBlock title = selectedPanel.Children[0] as TextBlock;
+            TextBlock? title = selectedPanel.Children[0] as TextBlock;
 
             if (title == null)
                 return;
@@ -250,7 +250,7 @@ namespace KuryeKargoUygulamasi
 
             if (result == MessageBoxResult.Yes)
             {
-                Package package = packages.FirstOrDefault(p => p.Id == packageId);
+                Package? package = packages.FirstOrDefault(p => p.Id == packageId);
 
                 if (package == null)
                 {
@@ -268,6 +268,7 @@ namespace KuryeKargoUygulamasi
         }
 
 
+        private RoadGraph? roadGraph;
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
@@ -277,7 +278,7 @@ namespace KuryeKargoUygulamasi
             {
                 if (args.PermissionKind == CoreWebView2PermissionKind.Geolocation)
                 {
-                    MessageBoxResult result = MessageBox.Show( "Uygulamanın mevcut konumunuza erişmesine izin veriyor musunuz?", "Konum İzni", MessageBoxButton.YesNo, MessageBoxImage.Question );
+                    MessageBoxResult result = MessageBox.Show("Uygulamanın mevcut konumunuza erişmesine izin veriyor musunuz?", "Konum İzni", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
                     args.State = result == MessageBoxResult.Yes ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
 
@@ -286,10 +287,20 @@ namespace KuryeKargoUygulamasi
             };
 
             string mapFolder = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory);
-
-            MapView.CoreWebView2.SetVirtualHostNameToFolderMapping( "courier.local", mapFolder, CoreWebView2HostResourceAccessKind.Allow );
-
+            MapView.CoreWebView2.SetVirtualHostNameToFolderMapping("courier.local", mapFolder, CoreWebView2HostResourceAccessKind.Allow);
             MapView.Source = new Uri("https://courier.local/map.html");
+
+
+
+
+
+            string osmPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Extracted", "istanbul_arac_yollari.osm.pbf");
+            var loader = new OsmGraphLoader();
+
+            roadGraph = await Task.Run(() => loader.LoadGraph(osmPath));
+
+            int edgeCount = roadGraph.AdjacencyList.Values.Sum(x => x.Count);
+            MessageBox.Show($"Graf yüklendi!\nDüğüm sayısı: {roadGraph.Nodes.Count}\nBağlantı sayısı: {edgeCount}");
         }
 
         private async Task UpdateMapMarkers()

@@ -1,5 +1,5 @@
 ﻿
-namespace Kurye_Kargo_Uygulaması
+namespace KuryeKargoUygulamasi
 {
     public class RoadNode
     {

@@ -9,9 +9,9 @@ namespace KuryeKargoUygulamasi
     {
         public int Id { get; set; }
 
-        public string PickupAddress { get; set; }
+        public required string PickupAddress { get; set; }
 
-        public string DestinationAddress { get; set; }
+        public required string DestinationAddress { get; set; }
 
         public double PickupLatitude { get; set; }
 
