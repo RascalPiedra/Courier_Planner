@@ -1,7 +1,5 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using System.Windows.Input;
-using System.Linq;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
@@ -268,7 +266,7 @@ namespace KuryeKargoUygulamasi
         }
 
 
-        private RoadGraph? roadGraph;
+        private CsrGraph? roadGraph;
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
@@ -293,14 +291,17 @@ namespace KuryeKargoUygulamasi
 
 
 
-
             string osmPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Extracted", "istanbul_arac_yollari.osm.pbf");
             var loader = new OsmGraphLoader();
 
             roadGraph = await Task.Run(() => loader.LoadGraph(osmPath));
 
-            int edgeCount = roadGraph.AdjacencyList.Values.Sum(x => x.Count);
-            MessageBox.Show($"Graf yüklendi!\nDüğüm sayısı: {roadGraph.Nodes.Count}\nBağlantı sayısı: {edgeCount}");
+
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+
+            MessageBox.Show($"Graf yüklendi!\nDüğüm sayısı: {roadGraph.NodeCount}\nBağlantı sayısı: {roadGraph.EdgeCount}");
         }
 
         private async Task UpdateMapMarkers()
@@ -327,4 +328,3 @@ namespace KuryeKargoUygulamasi
         }
     }
 }
-

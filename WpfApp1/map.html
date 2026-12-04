@@ -55,120 +55,120 @@
         <div id="map"></div>
 
         <script>
-                                const map = L.map('map').setView([41.0082, 28.9784], 12);
+            const map = L.map('map').setView([41.0082, 28.9784], 12);
 
-                                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                                    maxZoom: 19,
-                                    attribution: '&copy; OpenStreetMap contributors'
-                                }).addTo(map);
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
 
-                                let userMarker = null;
-                                let userCircle = null;
+            let userMarker = null;
+            let userCircle = null;
 
-                                function getMyLocation() {
+            function getMyLocation() {
 
-                                    if (!navigator.geolocation) {
-                                        alert("Tarayıcınız konum özelliğini desteklemiyor.");
-                                        return;
-                                    }
+                if (!navigator.geolocation) {
+                    alert("Tarayıcınız konum özelliğini desteklemiyor.");
+                    return;
+                }
 
-                                    navigator.geolocation.getCurrentPosition(
-                                        function (position) {
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
 
-                                            const latitude = position.coords.latitude;
-                                            const longitude = position.coords.longitude;
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
 
-                                            const userPosition = [latitude, longitude];
+                        const userPosition = [latitude, longitude];
 
-                                            if (userMarker) {
-                                                map.removeLayer(userMarker);
-                                            }
+                        if (userMarker) {
+                            map.removeLayer(userMarker);
+                        }
 
-                                            if (userCircle) {
-                                                map.removeLayer(userCircle);
-                                            }
+                        if (userCircle) {
+                            map.removeLayer(userCircle);
+                        }
 
-                                            userMarker = L.marker(userPosition)
-                                                .addTo(map)
-                                                .bindPopup("Mevcut Konumum")
-                                                .openPopup();
+                        userMarker = L.marker(userPosition)
+                            .addTo(map)
+                            .bindPopup("Mevcut Konumum")
+                            .openPopup();
 
-                                            userCircle = L.circle(userPosition, {
-                                                radius: position.coords.accuracy,
-                                                color: "#2563eb",
-                                                fillOpacity: 0.12
-                                            }).addTo(map);
+                        userCircle = L.circle(userPosition, {
+                            radius: position.coords.accuracy,
+                            color: "#2563eb",
+                            fillOpacity: 0.12
+                        }).addTo(map);
 
-                                            map.setView(userPosition, 16);
-                                        },
+                        map.setView(userPosition, 16);
+                    },
 
-                                        function (error) {
-                                            alert("Konum alınamadı: " + error.message);
-                                        },
+                    function (error) {
+                        alert("Konum alınamadı: " + error.message);
+                    },
 
-                                        {
-                                            enableHighAccuracy: true,
-                                            timeout: 15000,
-                                            maximumAge: 0
-                                        }
-                                    );
-                                }
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            }
 
-                            window.addEventListener('load', function () {
-                                getMyLocation();
-                            });
+            window.addEventListener('load', function () {
+                getMyLocation();
+            });
 
 
 
-                            const packageMarkers = {};
+            const packageMarkers = {};
 
-                            function addPackageMarkers(
-                                id,
-                                pickupLat,
-                                pickupLon,
-                                destinationLat,
-                                destinationLon,
-                                pickupName,
-                                destinationName
-                            ) {
-                                if (packageMarkers[id]) {
-                                    map.removeLayer(packageMarkers[id].pickup);
-                                    map.removeLayer(packageMarkers[id].destination);
-                                }
+            function addPackageMarkers(
+                id,
+                pickupLat,
+                pickupLon,
+                destinationLat,
+                destinationLon,
+                pickupName,
+                destinationName
+            ) {
+                if (packageMarkers[id]) {
+                    map.removeLayer(packageMarkers[id].pickup);
+                    map.removeLayer(packageMarkers[id].destination);
+                }
 
-                                const pickupMarker = L.marker([pickupLat, pickupLon], {
-                                    icon: L.icon({
-                                        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
-                                        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-                                        iconSize: [25, 41],
-                                        iconAnchor: [12, 41],
-                                        popupAnchor: [1, -34],
-                                        shadowSize: [41, 41]
-                                    })
-                                }).addTo(map).bindPopup(`<b>Paket ${id} - Alış</b><br>${pickupName}`);
+                const pickupMarker = L.marker([pickupLat, pickupLon], {
+                    icon: L.icon({
+                        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
+                        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).addTo(map).bindPopup(`<b>Paket ${id} - Alış</b><br>${pickupName}`);
 
-                                const destinationMarker = L.marker([destinationLat, destinationLon], {
-                                    icon: L.icon({
-                                        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
-                                        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-                                        iconSize: [25, 41],
-                                        iconAnchor: [12, 41],
-                                        popupAnchor: [1, -34],
-                                        shadowSize: [41, 41]
-                                    })
-                                }).addTo(map).bindPopup(`<b>Paket ${id} - Teslimat</b><br>${destinationName}`);
+                const destinationMarker = L.marker([destinationLat, destinationLon], {
+                    icon: L.icon({
+                        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
+                        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).addTo(map).bindPopup(`<b>Paket ${id} - Teslimat</b><br>${destinationName}`);
 
-                                packageMarkers[id] = {pickup: pickupMarker, destination: destinationMarker};
-                            }
+                packageMarkers[id] = {pickup: pickupMarker, destination: destinationMarker};
+            }
 
-                            function removePackageMarkers(id) {
-                                if (packageMarkers[id]) {
-                                    map.removeLayer(packageMarkers[id].pickup);
-                                    map.removeLayer(packageMarkers[id].destination);
+            function removePackageMarkers(id) {
+                if (packageMarkers[id]) {
+                    map.removeLayer(packageMarkers[id].pickup);
+                    map.removeLayer(packageMarkers[id].destination);
 
-                                    delete packageMarkers[id];
-                                }
-                            }
+                    delete packageMarkers[id];
+                }
+            }
 
         </script>
     </body>
