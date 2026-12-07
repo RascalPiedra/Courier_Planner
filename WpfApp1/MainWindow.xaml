@@ -14,7 +14,6 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- SOL TARAF -->
         <Border Grid.Column="0"
                 Background="#202938"
                 Padding="20">
@@ -35,7 +34,7 @@
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Background="#3979D5"
-                                    CornerRadius="16">  
+                                    CornerRadius="16">
                                 <ContentPresenter
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"/>
@@ -44,6 +43,27 @@
                     </Button.Template>
                 </Button>
 
+                <Button Content="Rota Hesapla"
+                        DockPanel.Dock="Bottom"
+                        Height="48"
+                        Foreground="White"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        BorderThickness="0"
+                        Margin="0,15,0,0"
+                        Click="CalculateRoute_Click">
+
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="#2E9E6B"
+                                    CornerRadius="16">
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
 
                 <StackPanel>
                     <TextBlock Text="Kargo Planı"
@@ -85,14 +105,13 @@
             </DockPanel>
         </Border>
 
-        <!-- HARİTA -->
         <Grid Grid.Column="1">
             <Border Background="#E1E8ED"
                     Margin="12"
                     CornerRadius="10">
 
                 <wv2:WebView2 x:Name="MapView"/>
-                
+
             </Border>
         </Grid>
 

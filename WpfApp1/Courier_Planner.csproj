@@ -24,4 +24,10 @@
 		<PackageReference Include="OsmSharp" Version="6.2.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <None Update="map.html">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </None>
+	</ItemGroup>
+
 </Project>

@@ -1,5 +1,7 @@
 ﻿using Microsoft.Web.WebView2.Core;
 using System.Windows.Input;
+using System.Linq;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
@@ -267,10 +269,20 @@ namespace KuryeKargoUygulamasi
 
 
         private CsrGraph? roadGraph;
+        private RoutePlanner? routePlanner;
+        private double courierLat = 41.0370;
+        private double courierLon = 28.9850;
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             await MapView.EnsureCoreWebView2Async();
+
+            MapView.CoreWebView2.WebMessageReceived += (s, args) =>
+            {
+                using var doc = JsonDocument.Parse(args.WebMessageAsJson);
+                courierLat = doc.RootElement.GetProperty("lat").GetDouble();
+                courierLon = doc.RootElement.GetProperty("lon").GetDouble();
+            };
 
             MapView.CoreWebView2.PermissionRequested += (sender, args) =>
             {
@@ -288,18 +300,14 @@ namespace KuryeKargoUygulamasi
             MapView.CoreWebView2.SetVirtualHostNameToFolderMapping("courier.local", mapFolder, CoreWebView2HostResourceAccessKind.Allow);
             MapView.Source = new Uri("https://courier.local/map.html");
 
-
-
-
             string osmPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "Extracted", "istanbul_arac_yollari.osm.pbf");
-            var loader = new OsmGraphLoader();
+            string cachePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "istanbul.graph");
 
-            roadGraph = await Task.Run(() => loader.LoadGraph(osmPath));
-
+            roadGraph = await Task.Run(() => new OsmGraphLoader().LoadGraph(osmPath));
 
             GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
+
+            routePlanner = new RoutePlanner(roadGraph);
 
             MessageBox.Show($"Graf yüklendi!\nDüğüm sayısı: {roadGraph.NodeCount}\nBağlantı sayısı: {roadGraph.EdgeCount}");
         }
@@ -324,6 +332,51 @@ namespace KuryeKargoUygulamasi
                 {destinationName});";
 
                 await MapView.ExecuteScriptAsync(script);
+            }
+        }
+
+        private async void CalculateRoute_Click(object sender, RoutedEventArgs e)
+        {
+            if (routePlanner == null)
+            {
+                MessageBox.Show("Graf henüz yüklenmedi.");
+                return;
+            }
+
+            if (packages.Count == 0)
+            {
+                MessageBox.Show("Önce paket eklemelisin.");
+                return;
+            }
+
+            var button = (Button)sender;
+            button.IsEnabled = false;
+
+            try
+            {
+                var snapshot = packages.ToList();
+                var planner = routePlanner;
+
+                var result = await Task.Run(() => planner.Plan(courierLat, courierLon, snapshot));
+
+                if (result == null)
+                {
+                    MessageBox.Show("Rota bulunamadı. Noktalardan biri yol ağına bağlı olmayabilir.");
+                    return;
+                }
+
+                string coords = JsonSerializer.Serialize(result.Points.Select(p => new[] { p.Lat, p.Lon }));
+                string js = $"(function(){{ try {{ drawRoute({coords}); return 'ok, nokta sayisi: ' + routeLine.getLatLngs().length; }} catch (e) {{ return 'hata: ' + e.message; }} }})()";
+                string jsResult = await MapView.ExecuteScriptAsync(js);
+                MessageBox.Show("Harita cevabı: " + jsResult);
+
+                MessageBox.Show(
+                    $"Toplam mesafe: {result.TotalMeters / 1000:F1} km\n\n" +
+                    string.Join("\n", result.Steps.Select((s, i) => $"{i + 1}. {s}")));
+            }
+            finally
+            {
+                button.IsEnabled = true;
             }
         }
     }

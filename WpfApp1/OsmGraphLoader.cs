@@ -68,32 +68,31 @@ namespace KuryeKargoUygulamasi
             Array.Fill(lat, double.NaN);
             Array.Fill(lon, double.NaN);
 
-            
+
             using (var fs = File.OpenRead(filePath))
             {
                 foreach (var geo in new PBFOsmStreamSource(fs))
                 {
                     if (geo is Node node)
                     {
-                        if (node.Id.HasValue && node.Latitude.HasValue && node.Longitude.HasValue && idToIndex.TryGetValue(node.Id.Value, out int idx))
+                        if (node.Id.HasValue &&
+                            node.Latitude.HasValue &&
+                            node.Longitude.HasValue &&
+                            idToIndex.TryGetValue(node.Id.Value, out int idx))
                         {
                             lat[idx] = node.Latitude.Value;
                             lon[idx] = node.Longitude.Value;
                         }
                     }
-                    else if (geo is Way)
-                    {
-                        break;
-                    }
                 }
             }
 
-            // Kenarları say -> offsets
+
             var offsets = new int[n + 1];
             ForEachEdge(ways, idToIndex, lat, lon, (a, b, w) => offsets[a + 1]++);
             for (int i = 0; i < n; i++) offsets[i + 1] += offsets[i];
 
-            // Kenarları yerleştir
+            
             int m = offsets[n];
             var targets = new int[m];
             var weights = new float[m];
@@ -126,7 +125,7 @@ namespace KuryeKargoUygulamasi
                     int b = idToIndex[nodes[i + 1]];
 
                     if (double.IsNaN(lat[a]) || double.IsNaN(lat[b]))
-                        continue; // koordinatı dosyada olmayan node
+                        continue; 
 
                     float d = (float)Haversine(lat[a], lon[a], lat[b], lon[b]);
                     if (d <= 0) continue;
